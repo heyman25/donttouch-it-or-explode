@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ball Stats</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+
+
+/* NAVIGATION */
+nav {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  position: relative;
+}
+nav a {
+  color: #00b4d8;
+  text-decoration: none;
+  margin-right: 1.5rem;
+  font-weight: bold;
+}
+nav a:hover { text-decoration: underline; }
+.logout {
+  position: absolute;
+  right: 1rem;
+  top: 30%;
+  transform: translateY(-20%);
+  background: #0077b6;
+  color: white;
+  border: none;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  z-index: 1000;
+}
+.logout:hover { background: #0096c7; }
+
+/* PAGE TITLE */
+.page-title {
+  background: linear-gradient(135deg, #00b4d8, #0077b6);
+  padding: 2rem 3rem;
+  margin: 2rem auto 1rem auto;
+  width: 90%;
+  max-width: 800px;
+  border-radius: 12px;
+  font-size: 2.2rem;
+  font-weight: bold;
+  text-align: center;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.5);
+  color: white;
+}
+
+/* STATS CONTAINER */
+.container {
+  margin: 0 auto;
+  width: 95%;
+  max-width: 1200px;
+}
+.stats-container {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.stat-box {
+  width: 160px;
+  height: 160px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 0.5rem;
+  margin: 1rem;
+  background: linear-gradient(45deg, #1385ffab, #001e55e7);
+  border-radius: 12px;
+}
+.stat-box canvas {
+  width: 100px !important;
+  height: 100px !important;
+}
+.stat-box p {
+  margin: 5px 0 0 0;
+  font-weight: bold;
+}
+.highlight-stat {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #f168d4;
+  margin: 0;
+}
+
+/* TABLE */
+.table-wrapper {
+  position: relative;
+  margin-top: 2rem;
+}
+.history-select {
+  position: absolute;
+  top: -2rem;
+  left:100px;
+  width: 80px;               
+  background: #0077b6;
+  border-radius: 5px;
+  padding: 0.2rem 0.3rem;
+  font-size: 0.75rem;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  text-align: center;
+}
+.table-container {
+  max-height: 400px;
+  overflow-y: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+}
+th, td {
+  border: 1px solid #fff;
+  padding: 6px;
+}
+th {
+  background: rgba(0,0,0,0.3);
+}
+tr:nth-child(even) td {
+  background: rgba(255,255,255,0.05);
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="{{ url_for('home') }}">Home</a>
+  <a href="{{ url_for('add_game') }}">Add Game</a>
+  <a href="{{ url_for('edit_db') }}">Edit DB</a>
+  <button class="logout" onclick="window.location.href='{{ url_for('logout') }}'">Logout</button>
+</nav>
+
+<div class="container">
+  <div class="page-title">{{ username }} Ball Stats</div>
+
+  <!-- Stats -->
+  <div class="stats-container">
+    <div class="stat-box">
+      <canvas id="strikeChart"></canvas>
+      <p>Strike % </p>
+    </div>
+    <div class="stat-box">
+      <canvas id="spareChart"></canvas>
+      <p>Spare % </p>
+    </div>
+    <div class="stat-box">
+      <p>How addicted are you?</p>
+      <p class="highlight-stat">{{ games_past_month }}</p>
+      <p>games this month</p>
+    </div>
+    <div class="stat-box">
+      <p>Avg Score (Last 10)</p>
+      <p class="highlight-stat">{{ avg_score_last_10 }}</p>
+    </div>
+  </div>
+
+  <!-- Table + history -->
+  <div class="table-wrapper">
+    <form method="get" action="{{ url_for('view_stats') }}">
+      <select class="history-select" name="history" onchange="this.form.submit()">
+        <option value="1week" {% if history=='1week' %}selected{% endif %}>1W</option>
+        <option value="1month" {% if history=='1month' %}selected{% endif %}>1M</option>
+        <option value="all" {% if history=='all' %}selected{% endif %}>All</option>
+      </select>
+    </form>
+<div class="history-container">
+  <h2>Game History</h2>
+  <table class="history-table">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Frame 1</th>
+        <th>Frame 2</th>
+        <th>Frame 3</th>
+        <th>Frame 4</th>
+        <th>Frame 5</th>
+        <th>Frame 6</th>
+        <th>Frame 7</th>
+        <th>Frame 8</th>
+        <th>Frame 9</th>
+        <th>Frame 10</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+<tbody>
+  {% for game in games %}
+  <tr>
+    <td>{{ game['game_date'] }}</td>
+    {% for frame in game['frames'] %}
+      <td>{{ frame }}</td>
+    {% endfor %}
+    <td>{{ game['score'] }}</td>
+  </tr>
+  {% endfor %}
+</tbody>
+
+  </table>
+</div>
+
+
+<script>
+// Example values from Flask context
+const strikePercentage = {{ strike_percentage }};
+const sparePercentage = {{ spare_percentage }};
+
+// Color function
+function getColor(percent){
+  if(percent>=70) return '#00ff00';
+  if(percent>=40) return '#ffff00';
+  return '#ff0000';
+}
+
+// Center number plugin
+const centerTextPlugin = {
+  id:'centerText',
+  beforeDraw(chart){
+    const {ctx, chartArea:{width,height}} = chart;
+    ctx.save();
+    ctx.font='bold 20px Arial';
+    ctx.fillStyle=getColor(chart.data.datasets[0].data[0]);
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText(chart.data.datasets[0].data[0]+'%', width/2, height/2);
+    ctx.restore();
+  }
+};
+
+// Doughnut chart function
+function createDoughnutChart(id, value){
+  const ctx = document.getElementById(id);
+  new Chart(ctx,{
+    type:'doughnut',
+    data:{
+      labels:['Value','Other'],
+      datasets:[{
+        data:[value, 100-value],
+        backgroundColor:[getColor(value),'#444'],
+        borderWidth:0
+      }]
+    },
+    options:{cutout:'65%', plugins:{legend:{display:false}}},
+    plugins:[centerTextPlugin]
+  });
+}
+
+// Init charts
+createDoughnutChart('strikeChart', strikePercentage);
+createDoughnutChart('spareChart', sparePercentage);
+new Chart(ctx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Value', 'Other'],
+    datasets: [{
+      data: [value, 100 - value],
+      backgroundColor: [getColor(value), '#444'],
+      borderWidth: 0
+    }]
+  },
+  options: {
+    cutout: '65%',
+    responsive: false,        // stop Chart.js from resizing canvas
+    plugins: { legend: { display: false } }
+  },
+  plugins: [centerTextPlugin]
+});
+
+</script>
+
+</body>
+</html>
+
+

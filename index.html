@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Home</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+
+
+    nav {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      position: relative;
+      z-index: 2;
+    }
+
+    nav a {
+      color: #00b4d8;
+      text-decoration: none;
+      margin-right: 1.5rem;
+      font-weight: bold;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      text-align: center;
+      margin-top: 10%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .container h1 {
+      font-size: 2.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .logout {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: #0077b6;
+      color: white;
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      z-index: 2;
+    }
+
+    .logout:hover {
+      background: #0096c7;
+    }
+
+    /* Bowling ball style */
+    .ball {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ff4500, #b22222);
+      pointer-events: none;
+      z-index: 1;
+      transform-origin: center;
+    }
+
+    /* Finger holes */
+    .hole {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #000;
+      border-radius: 50%;
+    }
+
+    /* Trail style */
+    .trail {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border-radius: 60%;
+      background: radial-gradient(circle at 30% 30%, #ff4500, #b22222);
+      opacity: 0.2;
+      pointer-events: none;
+      z-index: 0;
+      transform-origin: center;
+    }
+    .personal-best-container {
+  background: linear-gradient(135deg, #1e3c72, #2a5298); /* dark blue gradient */
+  border-radius: 12px;
+  padding: 1rem 2rem;
+  margin: 2rem auto;
+  max-width: 400px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.personal-best-container h1 {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+  color: #ffffff;
+}
+
+.personal-best-container .personal-best {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #ffd700; /* gold color */
+}
+.top-content {
+  position: relative;
+  z-index: 2;
+}
+
+
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="{{ url_for('view_stats') }}">View Stats</a>
+    <a href="{{ url_for('add_game') }}">Add Game</a>
+    {% if is_admin %}
+      <a href="{{ url_for('edit_db') }}">Edit DB</a>
+    {% endif %}
+  </nav>
+
+  <button class="logout" onclick="window.location.href='{{ url_for('logout') }}'">Logout</button>
+<div class="top-content">
+<div class="container">
+  <h1>Hello, {{ username }} 👋</h1>
+  <h3>Welcome to your bowling tracker homepage.</h3>
+  </div>
+<div class="personal-best-container card">
+  <h1>Your Personal Best:</h1>
+  <p><span class="personal-best">{{ personal_best }}</span></p>
+</div>
+</div>
+  <script>
+    const numBalls = 10;
+    const balls = [];
+    const trails = [];
+
+    // Precompute unique vertical lanes
+    const laneHeight = Math.floor(window.innerHeight * 0.8 / numBalls);
+
+    function createBall(i) {
+      const ball = document.createElement('div');
+      ball.classList.add('ball');
+
+      // Assign unique vertical lane
+      const topPosition = i * laneHeight + (laneHeight - 60)/2;
+      ball.style.top = topPosition + 'px';
+      ball.laneTop = topPosition;
+
+      // Random horizontal direction
+      const direction = Math.random() < 0.5 ? 1 : -1;
+      ball.direction = direction;
+
+      // Start on left or right depending on direction
+      ball.style.left = direction === 1 ? '-60px' : window.innerWidth + 'px';
+
+      // Random horizontal speed
+      ball.speedX = Math.random() * 3 + 1;
+
+      // Rotation speed proportional to direction
+      ball.rotation = 0;
+      ball.rotationSpeed = 5 * direction;
+
+      // Finger holes
+      const holePositions = [
+        {top: 10, left: 20},
+        {top: 10, left: 40},
+        {top: 30, left: 30}
+      ];
+      holePositions.forEach(pos => {
+        const hole = document.createElement('div');
+        hole.classList.add('hole');
+        hole.style.top = pos.top + 'px';
+        hole.style.left = pos.left + 'px';
+        ball.appendChild(hole);
+      });
+
+      document.body.appendChild(ball);
+      balls.push(ball);
+    }
+
+    for (let i = 0; i < numBalls; i++) {
+      createBall(i);
+    }
+
+    function animate() {
+      balls.forEach(ball => {
+        let x = parseFloat(ball.style.left);
+
+        // Move horizontally
+        x += ball.speedX * ball.direction;
+
+        // Reset ball if offscreen
+        if (ball.direction === 1 && x > window.innerWidth + 60) {
+          x = -60;
+        } else if (ball.direction === -1 && x < -60) {
+          x = window.innerWidth + 60;
+        }
+
+        ball.style.left = x + 'px';
+
+        // Rotate for rolling
+        ball.rotation += ball.rotationSpeed;
+        ball.style.transform = `rotate(${ball.rotation}deg)`;
+
+        // Create trail
+        const trail = document.createElement('div');
+        trail.classList.add('trail');
+        trail.style.top = ball.laneTop + 'px';
+        trail.style.left = x + 'px';
+        trail.style.transform = `rotate(${ball.rotation}deg)`;
+        document.body.appendChild(trail);
+        trails.push({el: trail, opacity: 0.2});
+      });
+
+      // Fade out and remove old trails
+      for (let i = trails.length - 1; i >= 0; i--) {
+        trails[i].opacity -= 0.01;
+        if (trails[i].opacity <= 0) {
+          trails[i].el.remove();
+          trails.splice(i, 1);
+        } else {
+          trails[i].el.style.opacity = trails[i].opacity;
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+      const laneHeight = Math.floor(window.innerHeight * 0.8 / numBalls);
+      balls.forEach((ball, i) => {
+        const topPosition = i * laneHeight + (laneHeight - 60)/2;
+        ball.style.top = topPosition + 'px';
+        ball.laneTop = topPosition;
+      });
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
