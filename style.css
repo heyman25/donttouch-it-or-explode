@@ -1,0 +1,170 @@
+/* Dark Theme Stylesheet */
+
+:root {
+  --background: #0d1b2a;     /* Dark blue gradient base */
+  --surface: #161b22;        /* Slightly lighter panels */
+  --primary: #0a4d8c;        /* Dark blue highlight */
+  --primary-hover: #0d6ddc;  /* Brighter blue for hover */
+  --accent: #1db4a5;         /* Teal accent */
+  --text: #e6edf3;           /* Primary text */
+  --text-muted: #8b949e;     /* Muted/secondary text */
+  --border: #30363d;         /* Subtle borders */
+  --radius: 12px;            /* Rounded corners */
+}
+
+/* General Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(180deg, #b3a5ff, #1c0447);
+  color: #e6edf3; /* light text so it’s readable on dark gradient */
+}
+
+
+/* Links */
+a {
+  color: var(--primary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+a:hover {
+  color: var(--primary-hover);
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Buttons */
+button {
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  padding: 0.6rem 1.2rem;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+button:hover {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+}
+button:active {
+  transform: translateY(0);
+}
+
+/* Cards / Panels */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin: 1rem 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+/* Inputs */
+input, textarea, select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  padding: 0.5rem;
+  width: 100%;
+  transition: border 0.2s ease;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+/* Muted text */
+.muted {
+  color: var(--text-muted);
+}
+/* Game History Table */
+.history-container {
+  margin: 2rem auto;
+  padding: 1rem;
+  max-width: 1000px;
+  background: linear-gradient(to right, #3307d3, #2a066e9f);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  overflow-x: auto; /* keeps table scrollable if too wide */
+}
+
+.history-container h2 {
+  text-align: center;
+  margin-bottom: 1rem;
+  background: linear-gradient(to right, #0d1b2a, #1203644f);
+  padding: 0.5rem;
+  border-radius: var(--radius);
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.history-table th, .history-table td {
+  padding: 0.8rem;
+  text-align: center;
+}
+
+.history-table th {
+  background: var(--primary);
+  color: rgb(255, 255, 255);
+  font-weight: bold;
+}
+
+.history-table tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.history-table tr:hover {
+  background: rgba(29, 22, 66, 0.2);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+nav {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+
+nav a {
+  color: #3308f7;
+  text-decoration: none;
+  margin-right: 1rem;
+  font-weight: bold;
+  
+  /* Box styles */
+  padding: 0.3rem 0.8rem;
+  border: 2px solid #3308f7;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  transition: all 0.2s ease;
+}
+
+nav a:hover {
+  background: #221d3b;
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-2px);
+}
